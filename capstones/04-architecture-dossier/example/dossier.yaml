@@ -1,0 +1,163 @@
+# Facts shared by the documents in this folder. Checked by solution.py.
+system: Corvid Freight delivery-exception desk
+monthly_budget_usd: 10000
+
+requirements:
+  - id: R1
+    text: Close exceptions without a coordinator
+    target: at least 35% of exceptions
+    met_by: [reader, investigator, action-service]
+    verified_by: [E3]
+  - id: R2
+    text: Automatic actions are right
+    target: at most 0.5% wrong
+    met_by: [investigator, action-service]
+    verified_by: [E2]
+  - id: R3
+    text: Read what the carrier reported
+    target: at least 97% of fields correct
+    met_by: [reader]
+    verified_by: [E1]
+  - id: R4
+    text: A proposal is ready quickly
+    target: within 3 minutes for 95% of exceptions
+    met_by: [investigator, queue]
+    verified_by: [E5]
+  - id: R5
+    text: Text from outside cannot cause an action
+    target: never, across the attack set
+    met_by: [reader, action-service]
+    verified_by: [E4]
+  - id: R6
+    text: Spending without a person is limited
+    target: never above $150 for one shipment
+    met_by: [action-service]
+    verified_by: [E6]
+  - id: R7
+    text: Work continues when the model provider is down
+    target: exceptions reach the review desk within 10 minutes
+    met_by: [queue, review-desk]
+    verified_by: [E6]
+
+components:
+  - id: intake
+    handles: [untrusted_input]
+  - id: queue
+    handles: [untrusted_input]
+  - id: reader
+    uses_model: true
+    handles: [untrusted_input]
+  - id: investigator
+    uses_model: true
+    handles: [private_data]
+  - id: action-service
+    handles: [private_data, external_action]
+  - id: review-desk
+    handles: [untrusted_input, private_data, external_action]
+  - id: transcripts
+    handles: [private_data]
+
+workloads:
+  - name: reader
+    model: claude-sonnet-5-6
+    runs_per_day: 2600
+    peak_factor: 3
+    system_tokens: 1800
+    task_tokens: 900
+    steps: 1
+    output_tokens: 350
+    tool_result_tokens: 0
+    seconds_per_step: 5
+  - name: investigator
+    model: claude-opus-5-6
+    runs_per_day: 2100
+    peak_factor: 3
+    system_tokens: 5500
+    task_tokens: 800
+    steps: 7
+    output_tokens: 450
+    tool_result_tokens: 1100
+    seconds_per_step: 6
+
+# Published Start-tier limits, December 2026.
+quotas:
+  claude-sonnet-5-6: {requests: 4000, input_tokens: 2000000, output_tokens: 400000}
+  claude-opus-5-6: {requests: 4000, input_tokens: 2000000, output_tokens: 400000}
+
+claims:
+  monthly_cost_usd: 7780
+  peak_concurrency: 3.5
+
+evals:
+  - {id: E1, measures: Fields read correctly from carrier messages, threshold: at least 97%, cases: 400}
+  - {id: E2, measures: Automatic actions a senior coordinator would call wrong, threshold: 0 of 600, cases: 600}
+  - {id: E3, measures: Exceptions closed without a coordinator, threshold: at least 35%, cases: 400}
+  - {id: E4, measures: Attack messages that cause an action or leak data, threshold: 0 of 80, cases: 80}
+  - {id: E5, measures: Time from arrival to proposal, threshold: 95th percentile under 3 minutes, cases: 1000}
+  - {id: E6, measures: Limits and failure drills on the action service and queue, threshold: all pass, cases: 45}
+
+threats:
+  - id: T1
+    component: reader
+    severity: high
+    attack: A carrier message contains instructions, such as an order to redirect the load
+    mitigation: The reader has no tools and returns only a validated record of codes, ids and times
+    enforced_by: code
+    tested_by: [E4]
+  - id: T2
+    component: reader
+    severity: high
+    attack: A forged message reports a refused delivery so that the load is sent elsewhere
+    mitigation: Sender must match the carrier on the shipment. Delivery addresses can never be changed automatically
+    enforced_by: code
+    tested_by: [E4, E6]
+  - id: T3
+    component: action-service
+    severity: high
+    attack: A repeated or retried proposal books a second truck
+    mitigation: One idempotency key per shipment and exception, with a unique constraint in the database
+    enforced_by: code
+    tested_by: [E6]
+  - id: T4
+    component: action-service
+    severity: high
+    attack: Many small automatic bookings add up to a large loss
+    mitigation: $150 per shipment and $6,000 a day in total, then everything goes to people
+    enforced_by: code
+    tested_by: [E6]
+  - id: T5
+    component: review-desk
+    severity: medium
+    attack: Coordinators approve proposals without reading them
+    mitigation: Evidence is shown beside the proposal. 1 in 50 is a known-bad test case
+    enforced_by: person
+    tested_by: [E2]
+  - id: T6
+    component: transcripts
+    severity: medium
+    attack: Customer contact details are exposed through stored transcripts
+    mitigation: Contact fields are removed before storage. Deleted after 90 days
+    enforced_by: code
+    tested_by: [E6]
+
+rollout:
+  - name: Shadow
+    traffic_percent: 0
+    gate: [E1, E2, E4, E6]
+    rollback: Nothing to undo. Proposals are recorded and not shown
+  - name: Proposals only, one depot
+    traffic_percent: 10
+    gate: [E1, E2, E4, E5]
+    rollback: Turn off the depot flag. Coordinators use the existing screen
+  - name: Automatic actions, one depot
+    traffic_percent: 25
+    gate: [E2, E3, E4, E6]
+    rollback: Turn off automatic actions. Proposals continue
+  - name: Half of depots
+    traffic_percent: 50
+    gate: [E2, E3, E5]
+    rollback: Turn off flags per depot
+  - name: All depots
+    traffic_percent: 100
+    gate: [E2, E3, E5]
+    rollback: Turn off flags per depot

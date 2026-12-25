@@ -1,0 +1,54 @@
+# Facts shared by your documents. Replace every TODO and every number.
+system: "TODO: name of the system"
+monthly_budget_usd: 1
+
+requirements:
+  - id: R1
+    text: "TODO"
+    target: "TODO: a number, or never"
+    met_by: [example-component]
+    verified_by: [E1]
+
+components:
+  - id: example-component
+    uses_model: true # does a model decide what happens in here?
+    handles: [untrusted_input] # any of: untrusted_input, private_data, external_action
+
+workloads:
+  - name: "TODO"
+    model: claude-opus-5-6 # needs a price in aiprep.cost.PRICES
+    runs_per_day: 1
+    peak_factor: 1 # busiest hour divided by average hour
+    system_tokens: 0
+    task_tokens: 0
+    steps: 1
+    output_tokens: 0 # per step
+    tool_result_tokens: 0 # per step
+    seconds_per_step: 1
+
+# Per minute, from your provider's documentation. Input counts uncached tokens only.
+quotas:
+  claude-opus-5-6: {requests: 4000, input_tokens: 2000000, output_tokens: 400000}
+
+# What document 3 tells the reader. Must be within 5% of what the model works out.
+claims:
+  monthly_cost_usd: 0
+  peak_concurrency: 0
+
+evals:
+  - {id: E1, measures: "TODO", threshold: "TODO", cases: 1}
+
+threats:
+  - id: T1
+    component: example-component
+    severity: high # high, medium or low
+    attack: "TODO"
+    mitigation: "TODO"
+    enforced_by: prompt # code, person or prompt
+    tested_by: []
+
+rollout:
+  - name: "TODO"
+    traffic_percent: 0
+    gate: [E1]
+    rollback: "TODO"

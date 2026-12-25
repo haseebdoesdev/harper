@@ -1,5 +1,7 @@
 # AI Engineering Prep
 
+**Read it online: [ai-engineering-prep-two.vercel.app](https://ai-engineering-prep-two.vercel.app)**
+
 A complete, hands-on course in AI engineering. You start with a single model call and finish by
 designing, building, evaluating, securing and shipping multi-agent systems.
 
@@ -82,6 +84,9 @@ costs money on hosted providers; Ollama is free and local. Tests always stay off
 - [Syllabus](docs/SYLLABUS.md)
 - [Sources](docs/SOURCES.md)
 - [Authoring guide](CONTRIBUTING.md)
+
+The website is built from these same files. `npm install && npm run dev` previews it, and every push to
+`main` publishes it.
 
 Model names, prices and SDK versions were checked in December 2026. They change often, so check
 your provider's documentation before relying on them.

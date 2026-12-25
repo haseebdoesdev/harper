@@ -11,7 +11,9 @@ def total_input(turns, system=2_000, per_turn=500):
 
 
 for turns in (10, 50, 200):
-    print(f"{turns:>3} turns: last prompt {2_000 + 500 * turns:>7,}, total sent {total_input(turns):>10,}")
+    print(
+        f"{turns:>3} turns: last prompt {2_000 + 500 * turns:>7,}, total sent {total_input(turns):>10,}"
+    )
 ```
 
 ```text

@@ -40,7 +40,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "anthropic", specifier = ">=2.25" },
-    { name = "fastapi", specifier = ">=0.120" },
+    { name = "fastapi", specifier = ">=0.135" },
     { name = "httpx", specifier = ">=0.28" },
     { name = "langgraph", marker = "extra == 'frameworks'", specifier = ">=1.3" },
     { name = "mcp", specifier = ">=2.4" },

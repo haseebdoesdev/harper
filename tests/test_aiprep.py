@@ -68,6 +68,10 @@ def test_registry_reports_unknown_tool_and_exceptions():
     assert registry.execute(ToolCall("boom", {})).content == "RuntimeError: disk full"
 
 
+def test_call_allows_an_argument_called_name():
+    assert call("greet", name="Ada") == ToolCall("greet", {"name": "Ada"})
+
+
 def test_parse_validates():
     assert FakeLLM([City(name="Oslo")]).parse("x", City).name == "Oslo"
     with pytest.raises(LLMError):

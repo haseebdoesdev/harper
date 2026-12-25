@@ -304,7 +304,7 @@ Scripted = str | BaseModel | ToolCall | list[ToolCall] | LLMResponse | Exception
 Script = Scripted | Callable[[list[Message]], Scripted]
 
 
-def call(name: str, **args: Any) -> ToolCall:
+def call(name: str, /, **args: Any) -> ToolCall:
     """Shorthand for scripting a tool call: `call("add", a=1, b=2)`."""
     return ToolCall(name, args)
 

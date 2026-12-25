@@ -136,7 +136,7 @@ The SDK built the schema from the type hints and took the description from the d
 Search for MCP examples and most of what you find says:
 
 ```python
-from mcp.server.fastmcp import FastMCP   # SDK version 1
+from mcp.server.fastmcp import FastMCP  # SDK version 1
 ```
 
 This course uses version 2 of the `mcp` package, where that class is called `MCPServer`. With version 2 installed, the old import stops with a message that tells you what to do:

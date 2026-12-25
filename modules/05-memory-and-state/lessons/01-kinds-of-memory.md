@@ -127,7 +127,7 @@ You will also meet a simpler split by lifetime:
 
 ```mermaid
 flowchart LR
-    subgraph call [One model call]
+    subgraph request [One model call]
         P[System prompt + profile]
         R[Retrieved memories]
         H[Recent messages]

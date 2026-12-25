@@ -1,0 +1,44 @@
+[project]
+name = "ai-engineering-prep"
+version = "1.0.0"
+description = "A hands-on AI engineering course: from your first LLM call to production multi-agent systems."
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "anthropic>=2.25",
+  "openai>=3.0",
+  "pydantic>=2.12",
+  "numpy>=2.0",
+  "httpx>=0.28",
+  "python-dotenv>=1.0",
+  "mcp>=2.4",
+  "fastapi>=0.120",
+  "uvicorn>=0.30",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Frameworks used in module 08. CrewAI is deliberately absent: it still pins
+# MCP v1, so it runs in its own environment (see module 08).
+frameworks = ["openai-agents>=0.30", "langgraph>=1.3", "pydantic-ai-slim>=2.84"]
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.14"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["aiprep"]
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib -q"
+testpaths = ["tests", "modules", "capstones"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

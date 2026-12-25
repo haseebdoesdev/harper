@@ -42,12 +42,15 @@ counts = defaultdict(Counter)
 for word, following in zip(corpus, corpus[1:]):
     counts[word][following] += 1
 
+
 def next_word_probabilities(word):
     total = sum(counts[word].values())
     return {w: n / total for w, n in counts[word].most_common()}
 
+
 print(next_word_probabilities("the"))
 print(next_word_probabilities("agent"))
+
 
 def generate(word, n, rng):
     out = [word]
@@ -55,6 +58,7 @@ def generate(word, n, rng):
         p = next_word_probabilities(out[-1])
         out.append(rng.choices(list(p), weights=p.values())[0])
     return " ".join(out)
+
 
 for seed in range(3):
     print(generate("the", 9, random.Random(seed)))
@@ -133,15 +137,17 @@ vocab = ["Paris", "Lyon", "London", "a"]
 scores = np.array([2.0, 1.0, 0.5, 1.5])
 target = vocab.index("Paris")
 
+
 def softmax(x):
     e = np.exp(x - x.max())
     return e / e.sum()
 
+
 for step in range(4):
     p = softmax(scores)
     print(f"step {step}: P(Paris)={p[target]:.3f}  loss={-np.log(p[target]):.3f}")
-    gradient = p - np.eye(4)[target]   # derivative of the loss with respect to each score
-    scores = scores - 1.0 * gradient   # learning rate 1.0
+    gradient = p - np.eye(4)[target]  # derivative of the loss with respect to each score
+    scores = scores - 1.0 * gradient  # learning rate 1.0
 ```
 
 ```text

@@ -83,10 +83,12 @@ which you are about to meet, is the result of a function.
 ```python
 from aiprep import tool
 
+
 @tool
 def module_hours(topic: str) -> int:
     """Look up how many study hours one course topic takes."""
     return {"agents": 11, "rag": 12}[topic.lower()]
+
 
 print(module_hours.name)
 print(module_hours.description)
@@ -144,23 +146,28 @@ Now put the pieces together:
 ```python
 from aiprep import Message, call, get_llm, tool
 
+
 @tool
 def module_hours(topic: str) -> int:
     """Look up how many study hours one course topic takes."""
     return {"agents": 11, "rag": 12}[topic.lower()]
+
 
 @tool
 def weeks_needed(total_hours: float, hours_per_week: float) -> int:
     """Convert a number of study hours into whole weeks, rounded up."""
     return -int(-total_hours // hours_per_week)
 
+
 tools = {t.name: t for t in (module_hours, weeks_needed)}
 
-llm = get_llm(fallback=[
-    [call("module_hours", topic="agents"), call("module_hours", topic="rag")],
-    call("weeks_needed", total_hours=23, hours_per_week=6),
-    "That is 23 hours, so about 4 weeks.",
-])
+llm = get_llm(
+    fallback=[
+        [call("module_hours", topic="agents"), call("module_hours", topic="rag")],
+        call("weeks_needed", total_hours=23, hours_per_week=6),
+        "That is 23 hours, so about 4 weeks.",
+    ]
+)
 
 messages = [Message.user("I have 6 hours a week. How long for agents and RAG?")]
 for step in range(10):
@@ -296,5 +303,5 @@ the [quiz](../quiz.md).
 ## Further reading
 
 - [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), Anthropic.
-- The course's own reference loop, [`aiprep/agent.py`](../../../aiprep/agent.py). It is about 90 lines, and you
+- The course's own reference loop, [`aiprep/agent.py`](../../../aiprep/agent.py). It is about 80 lines, and you
   can already read most of it.

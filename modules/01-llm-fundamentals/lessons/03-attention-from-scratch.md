@@ -38,12 +38,12 @@ Take three words with two-dimensional vectors, small enough to check by hand:
 import numpy as np
 
 words = ["the", "agent", "it"]
-q = np.array([[1.0, 0.0], [0.0, 1.0], [0.0, 3.0]])   # what each word is looking for
-k = np.array([[1.0, 0.0], [0.0, 2.0], [0.0, 0.5]])   # what each word offers
-v = np.array([[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]])   # what each word hands over
+q = np.array([[1.0, 0.0], [0.0, 1.0], [0.0, 3.0]])  # what each word is looking for
+k = np.array([[1.0, 0.0], [0.0, 2.0], [0.0, 0.5]])  # what each word offers
+v = np.array([[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]])  # what each word hands over
 
 scores = q @ k.T / np.sqrt(2)
-scores[np.triu_indices(3, k=1)] = -np.inf            # no looking ahead
+scores[np.triu_indices(3, k=1)] = -np.inf  # no looking ahead
 weights = np.exp(scores) / np.exp(scores).sum(axis=1, keepdims=True)
 print("scores for 'it': ", scores[2].round(2))
 print("weights for 'it':", weights[2].round(3))

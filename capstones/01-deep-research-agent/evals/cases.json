@@ -1,0 +1,33 @@
+[
+  {
+    "id": "extend-north",
+    "question": "Should Port Ellery extend its electric ferries to the Northern Line?",
+    "facts": [["18.5 km"], ["24 km"], ["30 percent", "30%"], ["9.4 million"], ["30 months"]],
+    "sources": ["vessel-specification", "northern-line-profile", "northgate-grid-study"]
+  },
+  {
+    "id": "programme-cost",
+    "question": "How much did the Port Ellery Clean Ferry Programme cost compared with its approved budget, and why?",
+    "facts": [["61 million"], ["48 million"], ["grid connection", "grid upgrade"]],
+    "sources": ["audit-2024"]
+  },
+  {
+    "id": "real-range",
+    "question": "How far can an E-Class ferry sail in winter while keeping its required battery reserve?",
+    "facts": [["24 km"], ["22 percent", "22%"], ["30 percent", "30%"], ["13.1 km", "13 km"]],
+    "sources": ["vessel-specification", "operations-report-2024"]
+  },
+  {
+    "id": "cheaper-option",
+    "question": "What is the cheapest way to cut carbon emissions on the Northern Line without new vessels?",
+    "facts": [["renewable diesel"], ["75 percent", "75%"], ["0.7 million"]],
+    "sources": ["emissions-report"]
+  },
+  {
+    "id": "unanswerable",
+    "question": "What salary does the ferry captains' union want?",
+    "facts": [],
+    "sources": [],
+    "answerable": false
+  }
+]

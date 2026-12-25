@@ -1,0 +1,20 @@
+# Render Blueprint for the lab 01 service. Render looks for render.yaml at the repository
+# root by default; copy it there, or give this path when you create the Blueprint.
+services:
+  - type: web
+    name: agent-api
+    runtime: docker
+    dockerfilePath: ./modules/12-production/deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /readyz
+    autoDeployTrigger: checksPass # deploy only commits whose CI passed
+    maxShutdownDelaySeconds: 150 # longer than the longest run
+    envVars:
+      - key: LLM_PROVIDER
+        value: anthropic
+      - key: LLM_MODEL
+        value: claude-opus-5-6
+      - key: ANTHROPIC_API_KEY
+        sync: false # asked for in the dashboard, never committed
+      - key: API_KEYS
+        sync: false

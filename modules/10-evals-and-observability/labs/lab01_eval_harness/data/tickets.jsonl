@@ -1,0 +1,12 @@
+{"id": "bill-01", "input": "I was charged twice for my October invoice.", "expected": {"category": "billing", "urgent": false}, "tags": ["billing", "plain"]}
+{"id": "bill-02", "input": "Please send me a copy of last month's receipt.", "expected": {"category": "billing", "urgent": false}, "tags": ["billing", "plain"]}
+{"id": "bill-03", "input": "Your refund never arrived and my rent is due TODAY.", "expected": {"category": "billing", "urgent": true}, "tags": ["billing", "urgent"]}
+{"id": "bill-04", "input": "Why did the price go up?", "expected": {"category": "billing", "urgent": false}, "tags": ["billing", "plain"]}
+{"id": "tech-01", "input": "The app shows error 500 when I upload a file.", "expected": {"category": "technical", "urgent": false}, "tags": ["technical", "plain"]}
+{"id": "tech-02", "input": "Production is down for all our users, we need help now.", "expected": {"category": "technical", "urgent": true}, "tags": ["technical", "urgent"]}
+{"id": "tech-03", "input": "Export to CSV crashes the page in Firefox.", "expected": {"category": "technical", "urgent": false}, "tags": ["technical", "plain"]}
+{"id": "tech-04", "input": "The invoice page throws an error when I open it.", "expected": {"category": "technical", "urgent": false}, "tags": ["technical", "tricky"]}
+{"id": "acct-01", "input": "How do I change the email on my profile?", "expected": {"category": "account", "urgent": false}, "tags": ["account", "plain"]}
+{"id": "acct-02", "input": "Someone else has logged in to my account right now!", "expected": {"category": "account", "urgent": true}, "tags": ["account", "urgent"]}
+{"id": "acct-03", "input": "I want to delete my account and my data.", "expected": {"category": "account", "urgent": false}, "tags": ["account", "plain"]}
+{"id": "acct-04", "input": "Locked out after too many password attempts. Not urgent.", "expected": {"category": "account", "urgent": false}, "tags": ["account", "tricky"]}

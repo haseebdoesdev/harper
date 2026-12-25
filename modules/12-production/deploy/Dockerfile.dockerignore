@@ -1,0 +1,7 @@
+# Ignore everything, then allow what the image needs. Secrets and junk stay out by default.
+*
+!pyproject.toml
+!uv.lock
+!aiprep/**
+!modules/12-production/labs/lab01_agent_api/solution.py
+**/__pycache__

@@ -1,4 +1,5 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace as NS
 
 import pytest
@@ -15,6 +16,7 @@ from aiprep import (
     StepLimitExceeded,
     ToolCall,
     ToolRegistry,
+    Tracer,
     Usage,
     VectorStore,
     call,
@@ -49,8 +51,10 @@ def test_agent_runs_tools_and_feeds_results_back():
 
 
 def test_agent_limits_denials_and_early_stops():
+    looping = Agent(FakeLLM(lambda _: call("add", a=1)), tools=[add], max_steps=3)
     with pytest.raises(StepLimitExceeded):
-        Agent(FakeLLM(lambda _: call("add", a=1)), tools=[add], max_steps=3).run("loop")
+        looping.run("loop")
+    assert "StepLimitExceeded" in looping.tracer.spans[0].error
     denied = Agent(FakeLLM([call("add", a=1), "ok"]), tools=[add], approve=lambda c: "no math")
     assert denied.run("x").messages[2].content == "Denied: no math"
     with pytest.raises(LLMError, match="max_tokens"):
@@ -162,3 +166,19 @@ def test_cost_stream_and_get_llm():
     assert get_llm(fallback=["hi"]).complete("x").text == "hi"
     with pytest.raises(RuntimeError):
         get_llm()
+
+
+def test_tracer_ids_are_unique_across_threads_and_tracers_do_not_mix():
+    shared, other = Tracer(), Tracer()
+
+    def work(_):
+        for _ in range(500):
+            with shared.span("x"):
+                pass
+
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(work, range(8)))
+    assert sorted(s.id for s in shared.spans) == list(range(1, 4001))
+
+    with shared.span("outer"), other.span("inner") as inner:
+        assert inner.parent_id is None

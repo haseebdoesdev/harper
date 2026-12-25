@@ -62,10 +62,9 @@ class Desk:
     messages: list[Message] = field(default_factory=list)
 
     def __post_init__(self) -> None:
-        for s in self.specialists.values():
-            unknown = {self.active, *s.can_transfer_to} - set(self.specialists)
-            if unknown:
-                raise ValueError(f"unknown specialists: {', '.join(sorted(unknown))}")
+        targets = {t for s in self.specialists.values() for t in s.can_transfer_to}
+        if unknown := {self.active, *targets} - set(self.specialists):
+            raise ValueError(f"unknown specialists: {', '.join(sorted(unknown))}")
 
     def transfer_tools(self) -> list[Tool]:
         """One transfer tool per edge leaving the active specialist."""

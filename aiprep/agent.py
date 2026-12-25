@@ -69,7 +69,7 @@ class Agent:
                 if response.stop_reason != "tool_use":
                     raise LLMError(f"agent stopped early: {response.stop_reason}")
                 messages += [self._execute(c) for c in response.tool_calls]
-        raise StepLimitExceeded(self.max_steps, messages)
+            raise StepLimitExceeded(self.max_steps, messages)
 
     def _execute(self, tool_call: ToolCall) -> Message:
         with self.tracer.span("tool", tool=tool_call.name, args=tool_call.args) as span:

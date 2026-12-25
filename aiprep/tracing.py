@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -10,8 +11,6 @@ from contextvars import ContextVar
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
-
-_current: ContextVar[int | None] = ContextVar("aiprep_span", default=None)
 
 
 @dataclass
@@ -33,16 +32,25 @@ class Span:
 
 
 class Tracer:
+    """Collects spans. Safe to share between threads.
+
+    A span's parent is the one open in the same context. `asyncio` tasks and
+    `asyncio.to_thread` inherit that context; threads you start yourself do not, so run
+    their work with `contextvars.copy_context().run(...)` to keep the nesting.
+    """
+
     def __init__(self) -> None:
         self.spans: list[Span] = []
+        self._lock = threading.Lock()
+        self._current: ContextVar[int | None] = ContextVar("aiprep_span", default=None)
 
     @contextmanager
     def span(self, name: str, **attributes: Any) -> Iterator[Span]:
-        s = Span(
-            len(self.spans) + 1, name, _current.get(), time.perf_counter(), attributes=attributes
-        )
-        self.spans.append(s)
-        token = _current.set(s.id)
+        parent = self._current.get()
+        with self._lock:
+            s = Span(len(self.spans) + 1, name, parent, time.perf_counter(), attributes=attributes)
+            self.spans.append(s)
+        token = self._current.set(s.id)
         try:
             yield s
         except BaseException as e:
@@ -50,7 +58,7 @@ class Tracer:
             raise
         finally:
             s.end = time.perf_counter()
-            _current.reset(token)
+            self._current.reset(token)
 
     def tree(self) -> str:
         """The trace as an indented tree, for printing."""

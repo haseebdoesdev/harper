@@ -1,0 +1,1 @@
+Customers report that a discount code sometimes makes their cart cost more. `Cart.total` should apply the percentage discount to the item subtotal only, and add shipping afterwards. Shipping is free when the subtotal before the discount is at least 50.00. Amounts are integer cents. Round the discount down to a whole cent.

@@ -1,0 +1,1 @@
+Titles with punctuation or repeated spaces produce ugly URLs, such as `hello,--world!`. Fix `slugify` so that a slug contains only lowercase letters, digits and single hyphens, with no hyphen at either end. The tests show some examples.

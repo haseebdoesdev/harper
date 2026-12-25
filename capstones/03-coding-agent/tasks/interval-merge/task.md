@@ -1,0 +1,1 @@
+Add a function `free_slots(busy, day_start, day_end)` to `intervals.py`. It returns the gaps between busy intervals within the day, sorted, as `(start, end)` tuples. Busy intervals may be unsorted, overlap, or extend past the day. Never return an empty gap. `merge` may help, but it has a bug that the tests reveal.

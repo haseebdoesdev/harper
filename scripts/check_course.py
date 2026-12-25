@@ -72,6 +72,8 @@ def check_markdown(path: Path) -> list[str]:
     name = path.relative_to(ROOT)
     text = path.read_text(encoding="utf-8")
     problems = []
+    if not text.strip():
+        problems.append(f"{name}: empty file")
     if len(re.findall(r"^ *```", text, flags=re.M)) % 2:
         problems.append(f"{name}: unbalanced code fence")
     for target in re.findall(r"\]\(([^)\s]+)\)", without_code(text)):
@@ -90,7 +92,7 @@ def check_markdown(path: Path) -> list[str]:
 
 def main() -> int:
     roots = [Path(p).resolve() for p in sys.argv[1:]] or [ROOT]
-    skip = {".venv", ".git", "node_modules"}
+    skip = {".venv", ".git", "node_modules", "__pycache__"}
     files = {f for r in roots for f in r.rglob("*") if not skip & set(f.parts)}
     labs = sorted(
         {f.parent for f in files if f.parent.parent.name in ("labs", "capstones") and f.is_file()}

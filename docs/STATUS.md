@@ -19,6 +19,4 @@ module labs and capstones 01 and 02; all solutions pass.
 
 - Capstone 02: brief. Capstones 03 and 04: everything. `capstones/README.md`.
 - `docs/`: GLOSSARY, INTERVIEW-PREP, CHEATSHEET, SOURCES.
-- Checker: ignore `__pycache__` folders under `capstones/`, and report empty Markdown files
-  (10 briefs are empty placeholders today).
 - Review everything written so far, then rename the repository to AI-ENGINEERING-PREP.

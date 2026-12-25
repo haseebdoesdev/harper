@@ -2,7 +2,7 @@ import json
 from types import SimpleNamespace as NS
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from aiprep import (
     Agent,
@@ -22,6 +22,7 @@ from aiprep import (
     tool,
 )
 from aiprep.cost import cost_usd
+from aiprep.llm import strict_schema
 
 
 @tool
@@ -73,6 +74,26 @@ def test_parse_validates():
         FakeLLM(["not json"]).parse("x", City)
     with pytest.raises(LLMError, match="ran out"):
         FakeLLM([]).complete("x")
+
+
+def test_strict_schema_moves_limits_and_rejects_dicts():
+    class Rated(BaseModel):
+        stars: int = Field(ge=1, le=5, description="Rating")
+        default: str = "x"  # a field whose name is also a schema keyword
+
+    class Empty(BaseModel):
+        pass
+
+    class Open(BaseModel):
+        scores: dict[str, float]
+
+    schema = strict_schema(Rated)
+    assert schema["required"] == ["stars", "default"]
+    assert "minimum" not in schema["properties"]["stars"]
+    assert schema["properties"]["stars"]["description"] == "Rating (maximum: 5, minimum: 1)"
+    assert strict_schema(Empty)["additionalProperties"] is False
+    with pytest.raises(TypeError, match="dict field"):
+        strict_schema(Open)
 
 
 def test_anthropic_request_and_response_mapping():

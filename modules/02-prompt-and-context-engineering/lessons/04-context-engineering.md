@@ -137,8 +137,8 @@ print("out:", *dropped, sep="\n  ")
 ```text
 in:  ['travel-2026.md', 'expenses.md']
 out:
-  handbook.pdf: 1201 tokens, 229 left
   travel-copy.md: duplicate
+  handbook.pdf: 1201 tokens, 229 left
   parking.md: score 0.12
 ```
 

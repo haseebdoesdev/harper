@@ -167,9 +167,7 @@ def build(ticket: str, customer: Customer) -> list[Message]:
     background = f"Plan: {customer.plan}. Open tickets: {customer.open_tickets}."
     return [
         Message.user(
-            f"{fence('customer', background)}\n\n"
-            f"{fence('ticket', ticket)}\n\n"
-            "Summarise the ticket."
+            f"{fence('customer', background)}\n\n{fence('ticket', ticket)}\n\nSummarise the ticket."
         )
     ]
 

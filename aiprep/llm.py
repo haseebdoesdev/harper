@@ -28,19 +28,43 @@ def as_messages(messages: Messages) -> list[Message]:
     return [Message.user(messages)] if isinstance(messages, str) else list(messages)
 
 
+# Limits that some providers reject in a schema. pydantic still enforces them on the reply.
+_LIMITS = {
+    "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
+    "minLength", "maxLength", "minItems", "maxItems",
+}  # fmt: skip
+
+
 def strict_schema(model: type[BaseModel]) -> dict[str, Any]:
-    """JSON Schema in the form structured-output APIs need: closed, all fields required."""
+    """JSON Schema in the form structured-output APIs need: closed, all fields required.
+
+    Limits such as `Field(ge=1)` move into the description, where the model can read them.
+    Raises TypeError for `dict[...]` fields: closed schemas cannot express open-ended keys.
+    """
 
     def close(node: Any) -> Any:
         if isinstance(node, list):
             return [close(item) for item in node]
         if not isinstance(node, dict):
             return node
-        node = {k: close(v) for k, v in node.items() if k != "default"}
-        if node.get("type") == "object" and "properties" in node:
-            node["additionalProperties"] = False
-            node["required"] = list(node["properties"])
-        return node
+        limits = [f"{k}: {v}" for k, v in node.items() if k in _LIMITS]
+        out = {}
+        for key, value in node.items():
+            if key in ("properties", "$defs"):  # keys here are names, not schema keywords
+                out[key] = {name: close(child) for name, child in value.items()}
+            elif key != "default" and key not in _LIMITS:
+                out[key] = close(value)
+        if limits:
+            out["description"] = f"{out.get('description', '')} ({', '.join(limits)})".strip()
+        if out.get("type") == "object":
+            if "properties" not in out and out.get("additionalProperties", True) is not False:
+                raise TypeError(
+                    f"{model.__name__} has a dict field, which structured output does not "
+                    "support: use a list of objects with named fields instead"
+                )
+            out["additionalProperties"] = False
+            out["required"] = list(out.get("properties", {}))
+        return out
 
     return close(model.model_json_schema())
 

@@ -202,7 +202,9 @@ print(version("Summarise: {{ticket}}", "claude-opus-5-6", effort="high"))
 ```
 
 ```text
-VERSIONS
+e5f13d6f
+e5f13d6f
+138f89d7
 ```
 
 Put this in every log line and trace. Then "which version was that?" takes one query.
@@ -232,7 +234,7 @@ print(f"{len(five) / len(users):.1%} {len(twenty) / len(users):.1%}", five <= tw
 ```
 
 ```text
-CANARY
+5.1% 19.6% True
 ```
 
 Raising the percentage only adds users; nobody flips back. Including the release name means that the

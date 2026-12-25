@@ -191,6 +191,8 @@ Providers support different parts of JSON Schema. As of December 2026, according
 So the innocent-looking `priority: int = Field(ge=1, le=5)` works on one provider and fails on
 another, since pydantic turns it into `minimum` and `maximum`. The portable approach is to keep
 ranges out of the schema: state the rule in the description and enforce it with a validator.
+(`strict_schema` does this for you, moving such limits into the description, but don't count on every
+library being so careful.)
 
 ```python
 from pydantic import ValidationError, field_validator

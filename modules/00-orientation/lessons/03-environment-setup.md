@@ -85,7 +85,7 @@ If you want to save your work on GitHub, click **Fork** on the repository page f
 fork. Otherwise clone the original:
 
 ```bash
-git clone https://github.com/haseebdoesdev/AI-ENGINEERING-PREP.git
+git clone https://github.com/haseebdoesdev/harper.git AI-ENGINEERING-PREP
 cd AI-ENGINEERING-PREP
 ```
 

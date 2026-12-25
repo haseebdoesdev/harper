@@ -21,3 +21,16 @@ jobs:
       - run: uv run pytest tests
       - name: Solutions pass, starters do not, demos run, links resolve
         run: uv run python scripts/check_course.py
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the website, which fails on broken links
+        run: npm run build

@@ -16,7 +16,7 @@ You need basic Python (functions, classes, a little `async`), a terminal and
 [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
-git clone https://github.com/haseebdoesdev/AI-ENGINEERING-PREP.git
+git clone https://github.com/haseebdoesdev/harper.git AI-ENGINEERING-PREP
 cd AI-ENGINEERING-PREP
 uv sync --all-extras
 uv run pytest tests        # checks your setup

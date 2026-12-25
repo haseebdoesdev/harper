@@ -10,3 +10,9 @@ __pycache__/
 /runs/
 traces/
 .DS_Store
+
+# Course website
+node_modules/
+.vitepress/cache/
+.vitepress/dist/
+.vercel/
